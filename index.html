@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="LinguaQuest — Ingliz, Rus, O'zbek, Koreys tillarini interaktiv usulda o'rganing. Flashcard, dialog, quiz, speed game va boshqalar.">
+  <meta name="theme-color" content="#050510">
+  <title>LinguaQuest — Til O'rganish Platformasi</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌍</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Floating Particles Background Canvas -->
+<canvas id="particles-canvas" style="position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0.5"></canvas>
+
+<div id="app">
+  <!-- ════════════ AUTH VIEW ════════════ -->
+  <div id="view-auth" class="view active">
+    <div class="auth-container">
+      <div class="auth-card glass-card">
+        <div class="auth-logo">
+          <span class="logo-icon">🌍</span>
+          <h1>LinguaQuest</h1>
+          <p>Til o'rganish — sarguzasht!</p>
+        </div>
+
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab active" data-tab="login">Kirish</button>
+          <button type="button" class="auth-tab" data-tab="register">Ro'yxatdan o'tish</button>
+        </div>
+
+        <div id="auth-error" class="auth-error"></div>
+
+        <!-- Login Form -->
+        <form id="form-login" class="auth-form active">
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="login-email" class="form-input" placeholder="email@example.com" required>
+          </div>
+          <div class="form-group">
+            <label>Parol</label>
+            <input type="password" id="login-password" class="form-input" placeholder="••••••••" required>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg" style="width:100%">Kirish →</button>
+          <div style="text-align:center;margin-top:20px;display:flex;flex-direction:column;gap:10px">
+            <p style="font-size:0.78rem;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.05em">⚡ Tezkor Demo Kirish:</p>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <button type="button" class="btn btn-outline btn-sm" onclick="App.quickLogin('demo@student.com', 'demo123')">🧑‍🎓 Talaba Demo</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="App.quickLogin('eng@teacher.com', 'teach123')">🇬🇧 Ingliz Ustoz</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="App.quickLogin('rus@teacher.com', 'teach123')">🇷🇺 Rus Ustoz</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="App.quickLogin('kor@teacher.com', 'teach123')">🇰🇷 Koreys Ustoz</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="App.quickLogin('uzb@teacher.com', 'teach123')" style="grid-column:1/-1">🇺🇿 O'zbek Ustoz</button>
+            </div>
+          </div>
+        </form>
+
+
+        <!-- Register Form -->
+        <form id="form-register" class="auth-form">
+          <div class="form-group">
+            <label>Ismingiz</label>
+            <input type="text" id="reg-name" class="form-input" placeholder="Ismingizni kiriting" required>
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="reg-email" class="form-input" placeholder="email@example.com" required>
+          </div>
+          <div class="form-group">
+            <label>Parol</label>
+            <input type="password" id="reg-password" class="form-input" placeholder="Kamida 6 belgi" required minlength="6">
+          </div>
+          <div class="form-group">
+            <label>Rol tanlang</label>
+            <div class="role-selector" id="role-selector">
+              <div class="role-option selected" data-role="student">
+                <span class="role-icon">🧑‍🎓</span>
+                <span class="role-name">Talaba</span>
+                <span class="role-desc">Til o'rganish</span>
+              </div>
+              <div class="role-option" data-role="teacher">
+                <span class="role-icon">👨‍🏫</span>
+                <span class="role-name">Ustoz</span>
+                <span class="role-desc">Dars berish</span>
+              </div>
+            </div>
+          </div>
+          <div class="form-group lang-select-group" id="teacher-lang-select">
+            <label>Qaysi tildan dars berasiz?</label>
+            <select id="reg-language" class="form-input">
+              <option value="">Tilni tanlang</option>
+              <option value="english">🇬🇧 English</option>
+              <option value="russian">🇷🇺 Русский</option>
+              <option value="korean">🇰🇷 한국어</option>
+              <option value="uzbek">🇺🇿 O'zbek tili</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-success btn-lg" style="width:100%">Ro'yxatdan o'tish ✓</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════ STUDENT DASHBOARD ════════════ -->
+  <div id="view-dashboard" class="view">
+    <nav class="nav-bar">
+      <div class="nav-brand" onclick="App.goHome()">
+        <span>🌍</span>
+        <span class="brand-text">LinguaQuest</span>
+      </div>
+      <div class="nav-right">
+        <div class="nav-user">
+          <div class="user-avatar" id="nav-avatar">🧑</div>
+          <span class="user-name-text" id="nav-name">User</span>
+          <span class="user-level" id="nav-level">Lv 1</span>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="App.logout()">Chiqish</button>
+      </div>
+    </nav>
+
+    <!-- Stats -->
+    <div class="stats-grid" id="stats-grid">
+      <div class="glass-card stat-card xp">
+        <span class="stat-icon">⚡</span>
+        <div class="stat-value" id="stat-xp">0</div>
+        <div class="stat-label">XP</div>
+      </div>
+      <div class="glass-card stat-card level">
+        <span class="stat-icon">🏆</span>
+        <div class="stat-value" id="stat-level">1</div>
+        <div class="stat-label">Daraja</div>
+      </div>
+      <div class="glass-card stat-card streak">
+        <span class="stat-icon">🔥</span>
+        <div class="stat-value" id="stat-streak">0</div>
+        <div class="stat-label">Streak</div>
+      </div>
+      <div class="glass-card stat-card daily">
+        <span class="stat-icon">🎯</span>
+        <div class="stat-value" id="stat-daily">0/3</div>
+        <div class="stat-label">Bugun</div>
+      </div>
+    </div>
+
+    <!-- Language Selection -->
+    <div class="section-header">
+      <h2>📚 Tilni tanlang</h2>
+      <button type="button" class="btn btn-outline btn-sm" onclick="App.showLeaderboard()" style="border-color:rgba(251,191,36,0.2);color:#fde68a">🏅 Reyting</button>
+    </div>
+
+    <div class="lang-grid" id="lang-grid"></div>
+  </div>
+
+  <!-- ════════════ LANGUAGE / TOPICS VIEW ════════════ -->
+  <div id="view-language" class="view">
+    <nav class="nav-bar">
+      <div class="nav-brand" onclick="App.goHome()">
+        <span>🌍</span>
+        <span class="brand-text">LinguaQuest</span>
+      </div>
+      <div class="nav-right">
+        <div class="nav-user">
+          <div class="user-avatar">🧑</div>
+          <span class="user-name-text" id="nav-name2">User</span>
+          <span class="user-level" id="nav-level2">Lv 1</span>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="App.logout()">Chiqish</button>
+      </div>
+    </nav>
+
+    <div class="back-nav">
+      <button type="button" class="back-btn" onclick="App.goHome()">← Orqaga</button>
+      <div class="breadcrumb">
+        <span onclick="App.goHome()">Bosh sahifa</span>
+        <span class="separator">›</span>
+        <span id="breadcrumb-lang">Til</span>
+      </div>
+    </div>
+
+    <div id="lang-header" style="margin-bottom:28px">
+      <h1 id="lang-title">English</h1>
+      <p id="lang-subtitle" style="color:var(--text-secondary);margin-top:6px"></p>
+    </div>
+
+    <div class="level-tabs" id="level-tabs"></div>
+    <div class="topics-grid" id="topics-grid"></div>
+  </div>
+
+  <!-- ════════════ LESSON VIEW (modules) ════════════ -->
+  <div id="view-lesson" class="view">
+    <nav class="nav-bar">
+      <div class="nav-brand" onclick="App.goHome()">
+        <span>🌍</span>
+        <span class="brand-text">LinguaQuest</span>
+      </div>
+      <div class="nav-right">
+        <div class="nav-user">
+          <div class="user-avatar">🧑</div>
+          <span class="user-name-text" id="nav-name3">User</span>
+          <span class="user-level" id="nav-level3">Lv 1</span>
+        </div>
+      </div>
+    </nav>
+
+    <div class="back-nav">
+      <button type="button" class="back-btn" id="lesson-back-btn">← Orqaga</button>
+      <div class="breadcrumb">
+        <span onclick="App.goHome()">Bosh sahifa</span>
+        <span class="separator">›</span>
+        <span id="breadcrumb-lang2" onclick="App.backToLanguage()">Til</span>
+        <span class="separator">›</span>
+        <span id="breadcrumb-topic">Mavzu</span>
+      </div>
+    </div>
+
+    <h2 id="lesson-title" style="margin-bottom:8px"></h2>
+    <p id="lesson-desc" style="color:var(--text-secondary);margin-bottom:28px;font-size:0.9rem"></p>
+
+    <div class="module-selector" id="module-selector">
+      <button type="button" class="module-btn active" data-module="flashcards" onclick="App.switchModule('flashcards')">
+        <span class="module-icon">📇</span>
+        <span class="module-name">Flashcards</span>
+      </button>
+      <button type="button" class="module-btn" data-module="video" onclick="App.switchModule('video')">
+        <span class="module-icon">🎬</span>
+        <span class="module-name">Video dars</span>
+      </button>
+      <button type="button" class="module-btn" data-module="dialog" onclick="App.switchModule('dialog')">
+        <span class="module-icon">💬</span>
+        <span class="module-name">Dialog</span>
+      </button>
+      <button type="button" class="module-btn" data-module="quiz" onclick="App.switchModule('quiz')">
+        <span class="module-icon">❓</span>
+        <span class="module-name">Quiz</span>
+      </button>
+      <button type="button" class="module-btn" data-module="speed" onclick="App.switchModule('speed')">
+        <span class="module-icon">⚡</span>
+        <span class="module-name">Speed Game</span>
+      </button>
+    </div>
+
+
+    <!-- Module Content Area -->
+    <div id="module-content"></div>
+  </div>
+
+  <!-- ════════════ LEADERBOARD VIEW ════════════ -->
+  <div id="view-leaderboard" class="view">
+    <nav class="nav-bar">
+      <div class="nav-brand" onclick="App.goHome()">
+        <span>🌍</span>
+        <span class="brand-text">LinguaQuest</span>
+      </div>
+      <div class="nav-right">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="App.goHome()">← Orqaga</button>
+      </div>
+    </nav>
+
+    <h1 style="text-align:center;margin-bottom:36px;background:var(--gradient-gold);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">🏅 Reyting jadvali</h1>
+    <div class="leaderboard-container" id="leaderboard-container"></div>
+  </div>
+
+  <!-- ════════════ TEACHER DASHBOARD ════════════ -->
+  <div id="view-teacher" class="view">
+    <nav class="nav-bar">
+      <div class="nav-brand">
+        <span>🌍</span>
+        <span class="brand-text">LinguaQuest</span>
+      </div>
+      <div class="nav-right">
+        <div class="nav-user">
+          <div class="user-avatar" style="background:var(--gradient-green)">👨‍🏫</div>
+          <span class="user-name-text" id="teacher-nav-name">Teacher</span>
+          <span class="teacher-badge" id="teacher-nav-badge" style="background:var(--gradient-gold);color:#000;font-size:0.7rem;padding:3px 10px;border-radius:20px;font-weight:800">Ustoz</span>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="App.logout()">Chiqish</button>
+      </div>
+    </nav>
+
+    <div class="teacher-header">
+      <h1>👨‍🏫 Ustoz paneli</h1>
+      <span class="teacher-badge" id="teacher-lang-badge" style="background:var(--gradient-blue);color:white;padding:6px 18px;border-radius:20px;font-size:0.85rem">English</span>
+    </div>
+
+    <div class="teacher-stats" id="teacher-stats"></div>
+
+    <div class="section-header">
+      <h2>📋 Mavzular</h2>
+      <button type="button" class="btn btn-success btn-sm" onclick="TeacherPanel.showAddForm()">+ Yangi mavzu</button>
+    </div>
+
+    <!-- Add Topic Form -->
+    <div id="add-topic-form" class="glass-card add-topic-form" style="display:none">
+      <h3>📝 Yangi mavzu qo'shish</h3>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Mavzu nomi</label>
+          <input type="text" id="new-topic-title" class="form-input" placeholder="Masalan: Food & Drinks">
+        </div>
+        <div class="form-group">
+          <label>Daraja</label>
+          <select id="new-topic-level" class="form-input">
+            <option value="beginner">Beginner / Boshlang'ich</option>
+            <option value="intermediate">Intermediate / O'rta</option>
+            <option value="advanced">Advanced / Yuqori</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Tavsif</label>
+        <input type="text" id="new-topic-desc" class="form-input" placeholder="Qisqacha tavsif">
+      </div>
+
+      <div class="form-group">
+        <label>Emoji ikonka</label>
+        <input type="text" id="new-topic-icon" class="form-input" placeholder="Masalan: 🍔" maxlength="2" style="max-width:100px">
+      </div>
+
+      <!-- Tabs for content -->
+      <div class="form-tabs">
+        <button type="button" class="form-tab active" onclick="TeacherPanel.switchFormTab('flashcards-tab', this)">📇 Kartochkalar</button>
+        <button type="button" class="form-tab" onclick="TeacherPanel.switchFormTab('video-form-tab', this)">🎬 Video dars</button>
+        <button type="button" class="form-tab" onclick="TeacherPanel.switchFormTab('dialog-tab', this)">💬 Dialog</button>
+        <button type="button" class="form-tab" onclick="TeacherPanel.switchFormTab('quiz-tab', this)">❓ Quiz</button>
+        <button type="button" class="form-tab" onclick="TeacherPanel.switchFormTab('speed-tab', this)">⚡ Speed</button>
+      </div>
+
+      <!-- Flashcards Tab -->
+      <div id="flashcards-tab" class="form-tab-content active">
+        <div id="flashcards-list" class="dynamic-list"></div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="TeacherPanel.addFlashcardField()">+ Kartochka qo'shish</button>
+      </div>
+
+      <!-- Video Form Tab -->
+      <div id="video-form-tab" class="form-tab-content">
+        <div class="form-group">
+          <label>Video URL (YouTube Embed havolasi)</label>
+          <input type="text" id="video-url-input" class="form-input" placeholder="https://www.youtube.com/embed/g2g-8_jN1cE">
+        </div>
+        <div class="form-group">
+          <label>Video dars sarlavhasi</label>
+          <input type="text" id="video-title-input" class="form-input" placeholder="Masalan: English Greetings & Self Introduction">
+        </div>
+        <div class="form-group">
+          <label>Video dars tavsifi</label>
+          <input type="text" id="video-desc-input" class="form-input" placeholder="Videoda nimalar o'rgatilgani haqida qisqacha">
+        </div>
+      </div>
+
+
+      <!-- Dialog Tab -->
+      <div id="dialog-tab" class="form-tab-content">
+        <div class="form-group">
+          <label>Dialog sarlavhasi</label>
+          <input type="text" id="dialog-title-input" class="form-input" placeholder="Masalan: At the restaurant">
+        </div>
+        <label style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:8px;display:block;font-weight:600;text-transform:uppercase;letter-spacing:0.03em">Dialog satrlari</label>
+        <div id="dialog-lines-list" class="dynamic-list"></div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="TeacherPanel.addDialogLine()" style="margin-bottom:20px">+ Satr qo'shish</button>
+
+        <label style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:8px;display:block;font-weight:600;text-transform:uppercase;letter-spacing:0.03em">Savollar</label>
+        <div id="dialog-questions-list" class="dynamic-list"></div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="TeacherPanel.addDialogQuestion()">+ Savol qo'shish</button>
+      </div>
+
+      <!-- Quiz Tab -->
+      <div id="quiz-tab" class="form-tab-content">
+        <div id="quiz-list" class="dynamic-list"></div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="TeacherPanel.addQuizField()">+ Savol qo'shish</button>
+      </div>
+
+      <!-- Speed Tab -->
+      <div id="speed-tab" class="form-tab-content">
+        <div class="form-group">
+          <label>So'zlar (vergul bilan ajrating)</label>
+          <input type="text" id="speed-words-input" class="form-input" placeholder="apple, banana, cherry, ...">
+        </div>
+      </div>
+
+      <div style="display:flex;gap:12px;margin-top:28px">
+        <button type="button" class="btn btn-success" onclick="TeacherPanel.saveTopic()">💾 Saqlash</button>
+        <button type="button" class="btn btn-outline" onclick="TeacherPanel.hideAddForm()">Bekor qilish</button>
+      </div>
+    </div>
+
+    <!-- Teacher's topics list -->
+    <div id="teacher-topics-list" class="teacher-topics-list"></div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- Level Up Overlay -->
+<div class="level-up-overlay" id="level-up-overlay" onclick="this.classList.remove('active')">
+  <div class="level-up-content">
+    <span class="level-up-icon">🎉</span>
+    <h2>Daraja oshdi!</h2>
+    <p id="level-up-text">Siz 2-darajaga ko'tarildingiz!</p>
+    <p style="color:var(--text-muted);margin-top:14px;font-size:0.85rem">Davom etish uchun bosing</p>
+  </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal-overlay" id="delete-modal">
+  <div class="modal">
+    <h3>⚠️ O'chirishni tasdiqlang</h3>
+    <p style="color:var(--text-secondary);margin-bottom:8px">Bu mavzuni o'chirishni xohlaysizmi? Bu amalni qaytarib bo'lmaydi.</p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-outline btn-sm" onclick="TeacherPanel.closeDeleteModal()">Bekor qilish</button>
+      <button type="button" class="btn btn-danger btn-sm" id="confirm-delete-btn">O'chirish</button>
+    </div>
+  </div>
+</div>
+
+<!-- Floating Particles Script -->
+<script>
+(function() {
+  const canvas = document.getElementById('particles-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  const PARTICLE_COUNT = 45;
+  const colors = [
+    'rgba(99,102,241,0.3)',
+    'rgba(168,85,247,0.25)',
+    'rgba(34,211,238,0.2)',
+    'rgba(16,185,129,0.2)',
+    'rgba(244,63,94,0.15)',
+    'rgba(251,191,36,0.15)'
+  ];
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+
+  function createParticle() {
+    return {
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      size: Math.random() * 3 + 1,
+      speedX: (Math.random() - 0.5) * 0.4,
+      speedY: (Math.random() - 0.5) * 0.4,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      opacity: Math.random() * 0.5 + 0.2,
+      pulse: Math.random() * Math.PI * 2
+    };
+  }
+
+  function init() {
+    resize();
+    particles = [];
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      particles.push(createParticle());
+    }
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => {
+      p.x += p.speedX;
+      p.y += p.speedY;
+      p.pulse += 0.015;
+
+      if (p.x < -20) p.x = canvas.width + 20;
+      if (p.x > canvas.width + 20) p.x = -20;
+      if (p.y < -20) p.y = canvas.height + 20;
+      if (p.y > canvas.height + 20) p.y = -20;
+
+      const pulseSize = p.size + Math.sin(p.pulse) * 0.8;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, pulseSize, 0, Math.PI * 2);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = p.opacity + Math.sin(p.pulse) * 0.15;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    });
+
+    // Draw connections
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < 150) {
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.strokeStyle = `rgba(99,102,241,${0.05 * (1 - dist / 150)})`;
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
+      }
+    }
+
+    requestAnimationFrame(animate);
+  }
+
+  window.addEventListener('resize', resize);
+  init();
+  animate();
+})();
+</script>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
